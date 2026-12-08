@@ -284,7 +284,7 @@ async function loadStats() {
   badge('nInbox', s.new_feedback);
   badge('nFlags', s.open_flags);
 }
-const ANDROID_PAGE = 'https://sebdemasi.github.io/endeavour/android/';
+const ANDROID_PAGE = 'https://endeavourgymapp.com.au/android/';
 async function copyAndroidLink() {
   try { await navigator.clipboard.writeText(ANDROID_PAGE); toast('Link copied'); } catch { prompt('Copy this link:', ANDROID_PAGE); }
 }
