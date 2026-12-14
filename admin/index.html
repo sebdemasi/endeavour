@@ -418,6 +418,19 @@ async function giveElite(id, name) {
   loadUsers();
   loadStats();
 }
+// Restores a lost streak or gives one: their phone fills in the weeks the next time the app opens.
+async function setStreak(id, name, current) {
+  const answer = prompt(`Set @${name}'s streak to how many weeks? (Now ${current}. To restore a lost streak, enter what it was. It can only add weeks, not take away ones they trained.)`, String(Math.max(current, 1)));
+  if (answer === null) return;
+  const weeks = parseInt(answer, 10);
+  if (!(weeks >= 1 && weeks <= 520)) return toast('Enter a number of weeks from 1 to 520');
+  try {
+    await call(sb.rpc('admin_set_streak', { target: id, weeks }), `Streak set to ${weeks} week${weeks === 1 ? '' : 's'}. It shows on their phone next time they open the app.`);
+  } catch {
+    return toast('Couldn’t set it. If it says the function doesn’t exist, run section 22 of supabase/schema.sql in Supabase.');
+  }
+  if (openUserId) openUser(openUserId);
+}
 async function setFlag(fn, id, value, done) {
   if (fn !== 'admin_set_elite' && !confirm(`${done}?`)) return;
   // The app reads the owner list about once an hour, so a change shows on phones after that or on reopen.
@@ -584,6 +597,7 @@ async function openUser(id) {
         <div>Last opened app<b>${ago(d.last_sign_in_at)}</b></div>
         <div>Last workout<b>${ago(p.last_workout_at)}</b></div>
         <div>Workouts logged<b>${d.workout_count}</b></div>
+        <div>Streak<b>${p.streak_weeks ?? 0} week${p.streak_weeks === 1 ? '' : 's'}</b></div>
         <div>Shared to feed<b>${d.shared_workouts}</b></div>
         <div>Followers · following<b>${d.followers} · ${d.following}</b></div>
         <div>Reports about them<b>${(d.reports ?? []).length}</b></div>
@@ -594,6 +608,7 @@ async function openUser(id) {
         ${d.elite
           ? `<button class="ghost" onclick="giveElite('${id}','${esc(p.username)}')">Change Elite</button><button class="danger" onclick="removeElite('${id}','${esc(p.username)}')">Remove Elite</button>`
           : `<button onclick="giveElite('${id}','${esc(p.username)}')">Give Elite</button>`}
+        <button class="ghost" onclick="setStreak('${id}','${esc(p.username)}',${p.streak_weeks ?? 0})">Set streak</button>
         <button class="danger" onclick="deleteAccount('${id}','${esc(p.username)}')">Delete account</button>
       </div>
     </div>
